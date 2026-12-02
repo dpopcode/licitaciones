@@ -4,7 +4,7 @@ from collections.abc import Callable
 from datetime import date
 
 import config
-from src import descarga, parser
+from src import descarga, filtro, parser
 
 Paso = Callable[[date], None]
 
@@ -24,10 +24,14 @@ def parsear(fecha: date) -> None:
     parser.parsear()
 
 
+def filtrar(fecha: date) -> None:
+    filtro.filtrar(fecha)
+
+
 PASOS: dict[str, Paso] = {
     "descargar": descargar,
     "parsear": parsear,
-    "filtrar": pendiente("F3-T1"),
+    "filtrar": filtrar,
     "pliegos": pendiente("F4-T1"),
     "validar": pendiente("F5-T2"),
     "web": pendiente("F6-T2"),

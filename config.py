@@ -8,6 +8,11 @@ PALABRAS_CLAVE = (
     r"\bweb\b|software|aplicaci[oó]n|plataforma|inteligencia artificial|\bIA\b|"
     r"portal|\bapp\b|chatbot|desarrollo|sede electr[oó]nica"
 )
+PALABRAS_CLAVE_CON_CONTEXTO = (
+    r"\bweb\b|software|aplicaci[oó]n|plataforma (digital|web|electr|tecnol|online|(de|para la) gesti)|"
+    r"inteligencia artificial|\bIA\b|portal|\bapp\b|chatbot|"
+    r"desarrollo (de |del )?(software|aplicaci|web|plataforma|portal|app)|sede electr[oó]nica"
+)
 
 FUENTES = {
     "plataforma": "https://contrataciondelsectorpublico.gob.es/sindicacion/sindicacion_643/"

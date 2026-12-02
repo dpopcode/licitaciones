@@ -2,6 +2,33 @@
 
 (Formato en `AGENTS.md`. La entrada más reciente va arriba.)
 
+## [F3-T1] Filtro del día, Excel de revisión y republicaciones
+- **De → A:** CC → Humano
+- **Estado:** ✅ Terminado
+- **Rama / commit:** `cc/F3-filtro`
+- **Archivos cambiados:** `src/filtro.py` (nuevo); `config.py` (`PALABRAS_CLAVE_CON_CONTEXTO`); `docs/DECISIONES.md` (D2, D6); `src/rutas.py`, `src/pipeline.py` (paso `filtrar` conectado); `tests/test_filtro.py` (nuevo); `tests/test_filtro_cpv_lotes.py` (el test de D12 ya no es `xfail`); `docs/TAREAS.md`.
+- **Cómo probarlo:**
+  ```
+  .venv\Scripts\python -m pytest -q
+  .venv\Scripts\python -m src.pipeline --fecha 2026-11-24 --paso filtrar
+  ```
+- **Resultado esperado:** 85 tests en verde. Con los datos reales: **25 candidatas** (16 por CPV y 9 solo por palabra clave; 16 de plataforma y 9 de agregadas) en `data/candidatas.csv` y `data/candidatas.xlsx`, y **13** en `data/republicaciones.csv`, cada una con su `motivo`.
+- **Cómo funciona:**
+  - Candidata = primera fecha `DOC_CN` del perfil igual al día (D11) + importe sin IVA < 70.000 (D2) + CPV 72/48, también de lotes, o palabra clave en el título (D6, D12).
+  - `republicaciones.csv` recoge las licitaciones temáticas y por debajo del importe que tienen la fecha del día en un anuncio posterior o en otro medio. La columna `motivo` dice por qué.
+  - El Excel lleva las columnas `excluir` (por defecto `False`), `motivo_exclusion`, `motivo_tematica` (qué CPV o qué palabra la ha hecho temática), `probable_falso_positivo` y `avisos` (sin importe, estado ANUL, borrada del feed o también presente en republicaciones). Tiene la cabecera fija y los filtros activados.
+  - **Volver a ejecutar `filtrar` conserva lo que el humano haya marcado en `excluir` y `motivo_exclusion`** (se recupera por `id_entry`). Hay que cerrar el Excel antes de ejecutarlo.
+- **Contrato afectado:** Ninguno.
+- **Riesgos / pendiente:**
+  - **Interpretación de D2 (validada):** una licitación temática del día sin `TaxExclusiveAmount` en el XML entra en candidatas con el aviso «sin importe sin IVA en el XML» en lugar de descartarse. El 24/11 no hay ninguna.
+  - **Los 4 casos de agregadas con la fecha según el medio (D11):** ninguno llega a revisión. `20997798` y `20997799` (Galicia, CPV 72) superan los 70.000 € (319.730 € y 644.151 €); `20997507` y `20997511` (Madrid) no son temáticos.
+  - **Ruido de las palabras clave (D6):** de las 9 que entran solo por palabra clave, al menos 7 no son del sector. «desarrollo» casa con «Fondo Europeo de Desarrollo Regional», «Cooperación para el Desarrollo» y dos cabalgatas; «plataforma», con plataformas elevadoras. También hay un CPV dudoso: `1126.1026R` (megafonía, CPV 48952000).
+- **Encargos a AG abiertos:** ninguno.
+- **Decisiones del humano (registradas):** D2: las licitaciones sin importe entran con aviso. D6: el filtro de palabras sigue **amplio**; la regla de contexto (`config.PALABRAS_CLAVE_CON_CONTEXTO`) solo rellena la columna `probable_falso_positivo`, y el Excel ordena esas filas al final.
+  - 24/11: 7 marcadas (las 7 claramente ajenas); las 2 buenas que entran por palabra clave quedan sin marcar.
+  - **Prueba con otra fecha (20/11):** 38 candidatas, 10 por palabra clave, 8 marcadas. 7 son claramente ajenas (prevención en una obra, gestión documental de una agencia de desarrollo, una festividad, un muro de contención, marketing de una orquesta, atención temprana, servicios técnicos de un proyecto). 1 es dudosa: «consultoría y asistencia técnica para el desarrollo del Programa de incubación de la IAT, startTIC». La marca no la excluye.
+- **Necesito del humano:** F3-T2: revisar `data/candidatas.xlsx` (empezando por arriba; las marcadas van al final) y `data/republicaciones.csv`.
+
 ## [F2-T1, F2-T2] Descarga de los ZIP mensuales y parser ATOM → `licitaciones.csv`
 - **De → A:** CC → Humano
 - **Estado:** ✅ Terminado

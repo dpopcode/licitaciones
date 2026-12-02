@@ -13,9 +13,9 @@ Estados: ⬜ pendiente · 🔄 en curso · 👀 en revisión · ✅ hecha · ⛔
 | F1-T1 | Descargar 1 ZIP de cada fuente, guardar 3 `.atom` de muestra en `exploracion/muestras/` (AG-001) | AG | ✅ | — |
 | F1-T2 | `exploracion/mapeo_campos.md`: ruta XML real de cada campo de `Licitacion` + rarezas (AG-001) | AG | ✅ | F1-T1 |
 | F1-T3 | Cómo es la ficha web y dónde están los pliegos (plataforma vs agregadas) (AG-001) | AG | ✅ | — |
-| F2-T1 | `src/descarga.py` | CC | 👀 | F0 |
-| F2-T2 | `src/parser.py` + tests con las muestras de AG (CPV de lotes, D12) | CC | 👀 | F1-T2 |
-| F3-T1 | `src/filtro.py` + export xlsx con columnas `excluir`/`motivo_exclusion` + `republicaciones.csv` (D11, D12) | CC | ⬜ | F2 |
+| F2-T1 | `src/descarga.py` | CC | ✅ | F0 |
+| F2-T2 | `src/parser.py` + tests con las muestras de AG (CPV de lotes, D12) | CC | ✅ | F1-T2 |
+| F3-T1 | `src/filtro.py` + export xlsx con columnas `excluir`/`motivo_exclusion` + `republicaciones.csv` (D11, D12) | CC | 👀 | F2 |
 | F3-T2 | Revisión humana de candidatas | Humano | ⬜ | F3-T1 |
 | F4-T1 | `src/pliegos.py` + `_fallos.csv` | CC | ⬜ | F3 |
 | F4-T2 | Descarga manual de pliegos fallidos | AG | ⬜ | F4-T1 |
