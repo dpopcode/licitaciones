@@ -6,15 +6,15 @@ Estados: ⬜ pendiente · 🔄 en curso · 👀 en revisión · ✅ hecha · ⛔
 
 | ID | Tarea | Dueño | Estado | Depende de |
 |---|---|---|---|---|
-| F0-T1 | Esqueleto del repo, entorno virtual, requirements, `.gitignore`, git init | CC | 👀 | — |
-| F0-T2 | `src/pipeline.py` CLI con pasos vacíos que se ejecutan sin error | CC | 👀 | F0-T1 |
-| F0-T3 | Tests de `src/modelos.py` (casos válidos e inválidos) | CC | 👀 | F0-T1 |
-| F0-T4 | Comprobar `agy` (instalado y autenticado) y probar `scripts/delegar.py` con un encargo de prueba AG-000 | CC | 👀 | F0-T1 |
+| F0-T1 | Esqueleto del repo, entorno virtual, requirements, `.gitignore`, git init | CC | ✅ | — |
+| F0-T2 | `src/pipeline.py` CLI con pasos vacíos que se ejecutan sin error | CC | ✅ | F0-T1 |
+| F0-T3 | Tests de `src/modelos.py` (casos válidos e inválidos) | CC | ✅ | F0-T1 |
+| F0-T4 | Comprobar `agy` (instalado y autenticado) y probar `scripts/delegar.py` con un encargo de prueba AG-000 | CC | ✅ | F0-T1 |
 | F1-T1 | Descargar 1 ZIP de cada fuente, guardar 3 `.atom` de muestra en `exploracion/muestras/` (AG-001) | AG | ✅ | — |
 | F1-T2 | `exploracion/mapeo_campos.md`: ruta XML real de cada campo de `Licitacion` + rarezas (AG-001) | AG | ✅ | F1-T1 |
 | F1-T3 | Cómo es la ficha web y dónde están los pliegos (plataforma vs agregadas) (AG-001) | AG | ✅ | — |
-| F2-T1 | `src/descarga.py` | CC | ⬜ | F0 |
-| F2-T2 | `src/parser.py` + tests con las muestras de AG (CPV de lotes, D12) | CC | ⬜ | F1-T2 |
+| F2-T1 | `src/descarga.py` | CC | 👀 | F0 |
+| F2-T2 | `src/parser.py` + tests con las muestras de AG (CPV de lotes, D12) | CC | 👀 | F1-T2 |
 | F3-T1 | `src/filtro.py` + export xlsx con columnas `excluir`/`motivo_exclusion` + `republicaciones.csv` (D11, D12) | CC | ⬜ | F2 |
 | F3-T2 | Revisión humana de candidatas | Humano | ⬜ | F3-T1 |
 | F4-T1 | `src/pliegos.py` + `_fallos.csv` | CC | ⬜ | F3 |

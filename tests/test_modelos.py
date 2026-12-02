@@ -45,6 +45,9 @@ class TestLicitacion:
         assert modelo.importe_sin_iva is None
         assert modelo.cpvs == []
         assert modelo.fecha_anuncio is None
+        assert modelo.estado is None
+        assert modelo.fechas_republicacion == []
+        assert modelo.fechas_otros_medios == []
 
     def test_completa_valida(self):
         modelo = Licitacion(
@@ -54,7 +57,10 @@ class TestLicitacion:
                 importe_sin_iva=53170,
                 importe_con_iva=64335.7,
                 cpvs=["72400000"],
+                estado="PUB",
                 fecha_anuncio="2026-11-24",
+                fechas_republicacion=["2026-11-30"],
+                fechas_otros_medios=["2026-11-25"],
                 fin_plazo_fecha="2026-12-03",
                 fin_plazo_hora="14:00:00",
                 url_pcap="https://example.org/pcap.pdf",
@@ -63,6 +69,7 @@ class TestLicitacion:
         )
         assert modelo.fecha_anuncio == date(2026, 11, 24)
         assert modelo.fin_plazo_fecha == date(2026, 12, 3)
+        assert modelo.fechas_republicacion == [date(2026, 11, 30)]
         assert modelo.importe_sin_iva == 53170.0
 
     def test_recorta_espacios(self):
@@ -77,6 +84,7 @@ class TestLicitacion:
             {"importe_sin_iva": -1},
             {"importe_con_iva": -0.01},
             {"fecha_anuncio": "24/11/2026"},
+            {"fechas_republicacion": ["no es fecha"]},
             {"cpvs": "72400000"},
             {"campo_desconocido": "x"},
         ],
