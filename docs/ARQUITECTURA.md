@@ -7,7 +7,8 @@ config.py (fecha, mes, importe, CPV, palabras)
       ▼
 [1] src/descarga.py   → data/raw/{plataforma,agregadas}/*.atom        (ZIP mensual PLACSP 643 + 1044)
 [2] src/parser.py     → data/licitaciones.csv        (1 fila por licitación, última versión; contrato Licitacion)
-[3] src/filtro.py     → data/candidatas.csv + data/candidatas.xlsx     (fecha DOC_CN, importe sin IVA, CPV/palabras)
+[3] src/filtro.py     → data/candidatas.csv + data/candidatas.xlsx     (primera fecha DOC_CN, importe sin IVA, CPV/palabras)
+                        ├─ data/republicaciones.csv: DOC_CN posterior con la fecha del día (D11), para revisión
                         └─ revisión humana: columna `excluir` (true/false) + `motivo_exclusion`
 [4] src/pliegos.py    → data/pliegos/<expediente>/{pcap,ppt}.pdf
                         └─ fallos → data/pliegos/_fallos.csv  → AG descarga a mano en data/pliegos_manual/<expediente>/
@@ -25,7 +26,7 @@ config.py (fecha, mes, importe, CPV, palabras)
 | `src/modelos.py` | Contratos de datos | — | `Licitacion`, `Extraccion` |
 | `src/descarga.py` | Bajar y descomprimir ZIP | `MES` | `data/raw/` |
 | `src/parser.py` | ATOM → filas; deduplicar por `id_entry` (última `actualizado`) | `data/raw/` | `data/licitaciones.csv` |
-| `src/filtro.py` | Aplicar criterios D2, D5, D6 | `licitaciones.csv` | `candidatas.csv/.xlsx` |
+| `src/filtro.py` | Aplicar criterios D2, D5, D6, D11, D12 | `licitaciones.csv` | `candidatas.csv/.xlsx`, `republicaciones.csv` |
 | `src/pliegos.py` | Descargar PCAP/PPT, comprobar `%PDF` | `candidatas` | `data/pliegos/` |
 | `src/validar.py` | Validar `extraccion.json` | `data/pliegos/` | errores por consola |
 | `src/web.py` | Renderizar web estática | candidatas + extracciones | `web/` |

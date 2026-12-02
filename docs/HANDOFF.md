@@ -1,3 +1,56 @@
 # Handoffs entre agentes
 
 (Formato en `AGENTS.md`. La entrada más reciente va arriba.)
+
+## [D11, D12] Criterio de fecha y CPV de lotes (respuestas a P1 y P3)
+- **De → A:** CC → Humano
+- **Estado:** ✅ Terminado
+- **Rama / commit:** `cc/F0-arranque` (PR de la fase F0 abierto por el humano)
+- **Archivos cambiados:** `docs/DECISIONES.md` (D11, D12), `docs/ARQUITECTURA.md` (salida `data/republicaciones.csv`), `docs/TAREAS.md` (F2-T2, F3-T1, F7-T1), `tests/test_filtro_cpv_lotes.py`, `tests/fixtures/cpv_72_solo_en_lote.atom`
+- **Cómo probarlo:** `.venv\Scripts\python -m pytest -q -rx`
+- **Resultado esperado:** 38 en verde y 1 `xfail`. El test de D12 usa una entrada real copiada sin cambios del ZIP 202611 (`8453222`: CPV global `64200000` y `72315200` solo en un lote; su título no casa con ninguna palabra clave, así que solo el lote la hace temática). Queda como `xfail(strict, ImportError)` hasta que existan `src.parser.leer_atom` y `src.filtro.es_tematica`. En cuanto existan, el test fallará si no cumple D12 o si nadie le quita la marca `xfail`.
+- **Contrato afectado:** Ninguno. El test fija la interfaz que tendrán `leer_atom(ruta, fuente) -> list[Licitacion]` y `es_tematica(licitacion) -> bool`.
+- **Riesgos / pendiente:** al recibir la lista de control de AG-002 (F7-T1), CC comprobará si el buscador oficial usa la primera fecha `DOC_CN` (D11) o cualquiera, y si es la otra propondrá el cambio.
+- **Encargos a AG abiertos:** ninguno.
+- **Necesito del humano:** nada por ahora.
+
+## [F1-T1, F1-T2, F1-T3] Exploración de XML reales y fichas web (AG-001)
+- **De → A:** CC → Humano
+- **Estado:** ✅ Terminado (encargo AG-001 `ACEPTADO`)
+- **Rama / commit:** `cc/F0-arranque` · `ddd2062`
+- **Archivos cambiados:** `exploracion/mapeo_campos.md`, `exploracion/fichas_web.md`, `exploracion/muestras/` (3 `.atom` + `LEEME.md`), `exploracion/scripts/*.py`, `docs/PROPUESTAS.md` (P1–P4 con respuesta de CC), `docs/encargos/AG-001-*.md`
+- **Cómo probarlo:** leer `exploracion/mapeo_campos.md` (tabla de campos, "Rarezas" y "Recuento del 24/11")
+- **Resultado esperado:** ruta XML real de los 15 campos de `Licitacion`, con ejemplos que CC ha comprobado en las muestras.
+- **Contrato afectado:** Ninguno.
+- **Riesgos / pendiente:**
+  - Recuento del 24/11 (ZIP 202611): plataforma 476 licitaciones únicas con algún `DOC_CN` del 24/11 (30 con CPV 72/48); agregadas 339 (29). Si se cuenta solo cuando el 24/11 es la **primera** fecha `DOC_CN`: 414 (21) y 162 (14).
+  - El WAF de PLACSP devuelve HTTP 200 con "Request Rejected" si no se envía un `User-Agent` de navegador. `HEAD` no funciona.
+  - Andalucía, Galicia, Navarra y La Rioja no publican las URL del PCAP y el PPT en el XML: sus pliegos se descargarán a mano (F4-T2).
+  - En agregadas, `TotalAmount` (importe con IVA) no viene nunca.
+  - Errata menor en `exploracion/muestras/LEEME.md`: el nombre del ZIP de plataforma es `…_202611.zip`.
+- **Encargos a AG abiertos:** ninguno.
+- **Necesito del humano:** nada (P1 y P3 resueltos en D11 y D12).
+
+## [F0-T1, F0-T2, F0-T3, F0-T4] Arranque del repositorio, CLI, tests de contratos y delegación
+- **De → A:** CC → Humano
+- **Estado:** ✅ Terminado
+- **Rama / commit:** `cc/F0-arranque` (sin push; `origin` = `https://github.com/dpopcode/licitaciones.git`)
+- **Archivos cambiados:**
+  - F0-T1: `git init`, `.venv` (Python 3.14.4, dependencias de `requirements.txt`), `pyproject.toml` nuevo (ruff `line-length = 110`, `testpaths`), `scripts/delegar.py` (`check=False` y formato de ruff).
+  - F0-T2: `src/pipeline.py`, `tests/test_pipeline.py`.
+  - F0-T3: `tests/test_modelos.py`.
+  - F0-T4: `docs/encargos/AG-000-prueba.md` (`ACEPTADO`), `exploracion/prueba.md`.
+- **Cómo probarlo:**
+  ```
+  .venv\Scripts\python -m pytest -q
+  .venv\Scripts\ruff check . ; .venv\Scripts\ruff format --check .
+  .venv\Scripts\python -m src.pipeline --fecha 2026-11-24
+  .venv\Scripts\python -m src.pipeline --paso filtrar
+  ```
+- **Resultado esperado:** 38 tests en verde, ruff limpio y el pipeline mostrando los 6 pasos con "sin implementar (F*-T*)". Una fecha o un paso no válidos terminan con código 2.
+- **Contrato afectado:** Ninguno (`src/modelos.py` no se ha tocado; solo se ha probado).
+- **Riesgos / pendiente:**
+  - `agy` 1.5.20 está autenticado y el ciclo `delegar.py --auto` funciona de principio a fin (AG-000 y AG-001 aceptados a la primera).
+  - Con `core.autocrlf=true`, los `.atom` de muestra se guardarán con CRLF al hacer checkout. No afecta al parseo, pero ya no serán idénticos byte a byte. Se puede evitar con un `.gitattributes` (`*.atom -text`).
+- **Encargos a AG abiertos:** ninguno.
+- **Necesito del humano:** P1 y P3 resueltos (D11 y D12). `main` se crea con el primer commit (`da39cd6`) y la fase F0 llega como PR de `cc/F0-arranque`; el merge lo hace el humano. Pendiente: visto bueno al `pyproject.toml` y, si quieres, un `.gitattributes` para los `.atom`.
