@@ -4,6 +4,7 @@ from collections.abc import Callable
 from datetime import date
 
 import config
+from src import descarga, parser
 
 Paso = Callable[[date], None]
 
@@ -15,9 +16,17 @@ def pendiente(tarea: str) -> Paso:
     return ejecutar
 
 
+def descargar(fecha: date) -> None:
+    descarga.descargar(fecha)
+
+
+def parsear(fecha: date) -> None:
+    parser.parsear()
+
+
 PASOS: dict[str, Paso] = {
-    "descargar": pendiente("F2-T1"),
-    "parsear": pendiente("F2-T2"),
+    "descargar": descargar,
+    "parsear": parsear,
     "filtrar": pendiente("F3-T1"),
     "pliegos": pendiente("F4-T1"),
     "validar": pendiente("F5-T2"),
@@ -51,4 +60,6 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
+    # la consola de Windows usa cp1252: un título con caracteres fuera de esa tabla no debe tumbar el pipeline
+    sys.stdout.reconfigure(errors="replace")
     sys.exit(main())

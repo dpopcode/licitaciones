@@ -2,6 +2,28 @@
 
 (Formato en `AGENTS.md`. La entrada más reciente va arriba.)
 
+## [F2-T1, F2-T2] Descarga de los ZIP mensuales y parser ATOM → `licitaciones.csv`
+- **De → A:** CC → Humano
+- **Estado:** ✅ Terminado
+- **Rama / commit:** `cc/F2-descarga-parser`
+- **Archivos cambiados:** `src/descarga.py`, `src/parser.py`, `src/rutas.py` (nuevos); `src/modelos.py` (D11 validado: `estado`, `fechas_republicacion`, `fechas_otros_medios`); `src/pipeline.py` (pasos `descargar` y `parsear` conectados); `tests/test_descarga.py`, `tests/test_parser.py`, `tests/fixtures/sin_expediente.atom` (nuevos); `tests/test_modelos.py`, `tests/test_pipeline.py`; `pyproject.toml` (isort: `src` y `config` son del proyecto); `docs/DECISIONES.md` (D11), `docs/ARQUITECTURA.md`, `docs/TAREAS.md`.
+- **Cómo probarlo:**
+  ```
+  .venv\Scripts\python -m pytest -q
+  .venv\Scripts\python -m src.pipeline --fecha 2026-11-24 --paso descargar   # ~3,5 min, 206 MB
+  .venv\Scripts\python -m src.pipeline --paso parsear                        # ~1,5 min
+  ```
+- **Resultado esperado:** 57 tests en verde y 1 `xfail` (D12, a falta del filtro). Con el ZIP 202611 real: 84.783 entradas, 54.760 licitaciones (última versión), 1.869 borradas y 16 descartadas. Anuncios del 24/11: plataforma 476 con cualquier anuncio (30 con CPV 72/48) y 414 con primera fecha (21); agregadas 339 (29) y 162 (16). Coincide con el recuento independiente de AG-001.
+- **Contrato afectado:** `Licitacion` (validado por el humano en D11).
+- **Riesgos / pendiente:**
+  - **16 entradas descartadas** (todas de agregadas, estado `PRE` = anuncio previo, sobre todo de Navarra): no traen `ContractFolderID` y el contrato exige `expediente`. Están en `data/descartadas.csv` con el motivo. Decisión del humano: se dejan apartadas sin cambiar el contrato. **Comprobado: no afectan a ninguna licitación del 24/11.** Ninguna de las 16 tiene un anuncio `DOC_CN` (en ningún medio) ni `TaxExclusiveAmount`. Solo `20909851` sería temática (CPV 72224000), pero no tiene ni fecha ni importe. Por eso no hace falta `data/revision_manual.csv`.
+  - La descarga no vuelve a bajar un ZIP que ya existe y es válido. Para un mes en curso (ensayo con una fecha reciente) hay que borrar `data/raw/<fuente>_<mes>.zip` a mano, o añadir una opción `--forzar`.
+  - El ZIP del mes solo trae las versiones publicadas ese mes. Las modificaciones de diciembre de una licitación del 24/11 (p. ej. una anulación) no aparecen. Para D11 no importa, porque cada entrada trae todos sus `DOC_CN`.
+  - Ejemplo de por qué conviene revisar `republicaciones.csv`: `20787996` (portal de empleo, CPV 72400000, 53.170 €) se publicó en el perfil el 27/10 y se republicó el 24/11, a la vez que salía en el DOUE.
+  - Las propuestas P2 (`User-Agent` de navegador y solo `GET`) y P3 (CPV de lotes, `atom:title`, deduplicación) ya están aplicadas.
+- **Encargos a AG abiertos:** ninguno.
+- **Necesito del humano:** revisar la rama, dar el «sí» al commit y el permiso para hacer push y abrir el PR de la fase F2.
+
 ## [D11, D12] Criterio de fecha y CPV de lotes (respuestas a P1 y P3)
 - **De → A:** CC → Humano
 - **Estado:** ✅ Terminado

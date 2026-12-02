@@ -21,8 +21,11 @@ class Licitacion(_Estricto):
     importe_sin_iva: float | None = Field(default=None, ge=0)
     importe_con_iva: float | None = Field(default=None, ge=0)
     cpvs: list[str] = []
-    # IssueDate del anuncio DOC_CN, no <updated>: <updated> cambia con cada modificación (D5)
+    estado: str | None = None
+    # primera IssueDate de DOC_CN en el Perfil del contratante, no <updated>, que cambia con cada modificación (D5, D11)
     fecha_anuncio: date | None = None
+    fechas_republicacion: list[date] = []
+    fechas_otros_medios: list[date] = []
     fin_plazo_fecha: date | None = None
     fin_plazo_hora: str | None = None
     url_pcap: str | None = None
