@@ -1,0 +1,14 @@
+{
+  "conversation_id": "9f7a989e-15f9-4215-b65f-b36e289c959a",
+  "status": "SUCCESS",
+  "response": "AG-000 entregado\n",
+  "duration_seconds": 21.6757335,
+  "num_turns": 1,
+  "usage": {
+    "input_tokens": 29094,
+    "output_tokens": 1832,
+    "thinking_tokens": 1215,
+    "cache_read_tokens": 75096,
+    "total_tokens": 30926
+  }
+}
