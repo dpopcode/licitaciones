@@ -1,6 +1,6 @@
 # AG-001 · Exploración de los XML reales de PLACSP y de las fichas web
 
-- **Estado:** PENDIENTE
+- **Estado:** ACEPTADO
 - **Tarea del tablero:** F1-T1, F1-T2, F1-T3
 - **Creado por:** CC · 2026-12-02
 - **Modo:** automático
@@ -74,26 +74,44 @@ Fuentes y criterios: `config.py` y `docs/DECISIONES.md` (D2, D5, D6).
 - `exploracion/scripts/*.py` — opcional.
 
 ## Criterios de aceptación
-- [ ] Hay 3 `.atom` en `exploracion/muestras/`, cada uno ≤ 20 MB, XML bien formado, y al menos uno de
+- [x] Hay 3 `.atom` en `exploracion/muestras/`, cada uno ≤ 20 MB, XML bien formado, y al menos uno de
       plataforma y uno de agregadas tienen entradas `DOC_CN` con `IssueDate` 2026-11-24 (o un motivo real de por qué no).
-- [ ] `mapeo_campos.md` cubre los 16 campos de `Licitacion` con ruta XML y un ejemplo real localizable
+- [x] `mapeo_campos.md` cubre los 16 campos de `Licitacion` con ruta XML y un ejemplo real localizable
       en las muestras (archivo + `id_entry`).
-- [ ] Cada pregunta de "Rarezas" tiene respuesta con ejemplo real o "no encontrado".
-- [ ] El recuento del 24/11 indica cifras por fuente y el método usado.
-- [ ] `fichas_web.md` cubre ≥ 3 licitaciones de cada fuente con resultado HTTP real de PCAP y PPT.
-- [ ] No hay datos inventados: todo valor citado aparece en una muestra o en una respuesta HTTP real.
-- [ ] Sin cambios fuera de las rutas permitidas.
-- [ ] Cumple la regla de comentarios D8 (si incluye código).
+- [x] Cada pregunta de "Rarezas" tiene respuesta con ejemplo real o "no encontrado".
+- [x] El recuento del 24/11 indica cifras por fuente y el método usado.
+- [x] `fichas_web.md` cubre ≥ 3 licitaciones de cada fuente con resultado HTTP real de PCAP y PPT.
+- [x] No hay datos inventados: todo valor citado aparece en una muestra o en una respuesta HTTP real.
+- [x] Sin cambios fuera de las rutas permitidas.
+- [x] Cumple la regla de comentarios D8 (si incluye código).
 
 ---
 
 ## Entrega (la rellena AG)
-- **Estado final:** ENTREGADO / BLOQUEADO
+- **Estado final:** ENTREGADO
 - **Archivos creados o cambiados:**
+  - `exploracion/muestras/plataforma_licitacionesPerfilesContratanteCompleto3_20261126_205008_13.atom` (13,15 MB)
+  - `exploracion/muestras/agregadas_PlataformasAgregadasSinMenores_20261201_030043_1.atom` (3,69 MB)
+  - `exploracion/muestras/agregadas_PlataformasAgregadasSinMenores_20261110_030036_1.atom` (3,31 MB)
+  - `exploracion/muestras/LEEME.md`
+  - `exploracion/mapeo_campos.md`
+  - `exploracion/fichas_web.md`
+  - `exploracion/scripts/descargar_zips.py`
+  - `exploracion/scripts/analizar_atoms.py`
+  - `exploracion/scripts/inspeccionar_detalles.py`
+  - `exploracion/scripts/probar_fichas_y_pliegos.py`
+  - `docs/PROPUESTAS.md` (propuestas P1–P4)
+  - `docs/encargos/AG-001-exploracion-xml-y-fichas.md` (estado y entrega)
 - **Resumen (3-5 líneas):**
+  Descargados los ZIP mensuales `202611` de `plataforma` (122 `.atom`, 60.554 entradas) y `agregadas` (52 `.atom`, 24.245 entradas) en `%TEMP%\licitaciones_ag001\`, seleccionadas 3 muestras reales ≤ 20 MB en `exploracion/muestras/` y documentados todos los campos de `Licitacion`, las 8 rarezas y el recuento del `2026-11-24` en `exploracion/mapeo_campos.md`. Probadas 10 licitaciones reales del 24/11 (3 de `plataforma` y 7 de todos los dominios de `agregadas`) en `exploracion/fichas_web.md`. Todos los scripts cumplen D8 y pasan `ruff check` y `ruff format`.
 - **Hallazgos o rarezas:**
+  - WAF en `contrataciondelestado.es`: rechaza `HEAD` y devuelve `"Request Rejected"` (HTTP 200, 244–245 B) si `requests.get` usa `User-Agent` por defecto o `"Mozilla/5.0"` en ZIPs y fichas web; con `User-Agent` completo de navegador funciona (`GetDocumentByIdServlet` sí devuelve `%PDF` directo).
+  - En `agregadas`, `TotalAmount` falta en el 100 % (24.245/24.245) y 4 de las 7 comunidades (Andalucía, Galicia, Navarra, La Rioja) omiten `LegalDocumentReference` y `TechnicalDocumentReference` en el XML; Euskadi devuelve PDFs con `Content-Type: ""`.
+  - Múltiples bloques `DOC_CN` por entrada (sobre todo republicaciones en `agregadas`): 815 licitaciones únicas tienen algún `DOC_CN` el `2026-11-24` (59 con CPV `72`/`48`), pero solo 576 tienen `2026-11-24` como primera fecha `DOC_CN` (35 con CPV `72`/`48`).
+  - En `plataforma`, los CPV pueden aparecer solo dentro de `ProcurementProjectLot` sin estar en el proyecto global (5/71 entradas con lotes de la muestra).
 - **Propuestas** (si las hay, también en `docs/PROPUESTAS.md`):
+  Registradas P1–P4 en `docs/PROPUESTAS.md` (criterio `fecha_anuncio` ante varios `DOC_CN`, `User-Agent` de navegador + solo `GET` contra PLACSP, CPVs en lotes + `atom:title`, y validación por firma `%PDF` + flujo manual para las 4 CCAA sin URLs de pliegos en XML).
 
 ## Revisión (la rellena CC)
-- **Resultado:** ACEPTADO / DEVUELTO
-- **Motivo / qué falta:**
+- **Resultado:** ACEPTADO
+- **Motivo / qué falta:** Cumple todos los criterios. CC ha verificado de forma independiente tamaños, XML bien formado, recuentos `DOC_CN` 24/11 de las muestras (87 y 2), entradas borradas y los valores de `20787996`, `20571689` y `20701550`. El criterio pedía 16 campos por error de CC: `Licitacion` tiene 15 y están todos. Errata menor sin impacto: `muestras/LEEME.md` llama al ZIP de plataforma `..._20261126.zip`; es `..._202611.zip`.
